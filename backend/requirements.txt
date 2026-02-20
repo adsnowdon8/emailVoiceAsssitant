@@ -1,0 +1,24 @@
+# Web framework
+fastapi
+uvicorn[standard]
+
+# Voice pipeline
+pipecat-ai[daily,openai,deepgram,silero]
+
+# Nylas email SDK
+nylas
+
+# Attachment processing
+pypdf
+python-docx
+openpyxl
+pillow
+
+# Email body cleaning
+beautifulsoup4
+
+# Utilities
+python-dotenv
+httpx
+aiofiles
+loguru
