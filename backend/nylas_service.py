@@ -112,7 +112,7 @@ class NylasService:
             query["unread"] = True
 
         try:
-            messages, _, _ = self.client.messages.list(
+            messages, *_ = self.client.messages.list(
                 self.grant_id, query_params=query
             )
             return [self._message_summary(m) for m in messages]
@@ -132,7 +132,7 @@ class NylasService:
     def search_emails(self, query: str, limit: int = 10) -> list[dict]:
         """Full-text search across subject and body."""
         try:
-            messages, _, _ = self.client.messages.list(
+            messages, *_ = self.client.messages.list(
                 self.grant_id,
                 query_params={"search_query_native": query, "limit": min(limit, 50)},
             )

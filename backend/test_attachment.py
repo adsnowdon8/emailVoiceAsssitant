@@ -28,11 +28,18 @@ svc = NylasService()
 async def main():
     # ── Find an email with attachments ───────────────────────────────────────
     print("\n── searching for emails with attachments ──────────────────────────────")
-    emails = svc.list_emails(limit=20)
-    emails_with_attachments = [e for e in emails if e.get("has_attachments")]
+    try:
+        results, *_ = svc.client.messages.list(
+            svc.grant_id,
+            query_params={"has_attachment": True, "limit": 5},
+        )
+        emails_with_attachments = [svc._message_summary(m) for m in results]
+    except Exception as exc:
+        print(f"  ERROR querying Nylas: {exc}")
+        return
 
     if not emails_with_attachments:
-        print("  No emails with attachments found in the last 3 weeks.")
+        print("  No emails with attachments found.")
         return
 
     print(f"  Found {len(emails_with_attachments)} email(s) with attachments")

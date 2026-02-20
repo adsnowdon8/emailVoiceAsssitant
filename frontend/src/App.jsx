@@ -33,26 +33,8 @@ export default function App() {
       micStream.getTracks().forEach((t) => t.stop());
 
       const co = Daily.createCallObject();
-      co.on("error", (e) => console.error("DEBUG daily error:", e));
-      co.on("nonfatal-error", (e) =>
-        console.warn("DEBUG daily nonfatal-error:", e),
-      );
-      co.on("network-connection", (e) =>
-        console.log("DEBUG daily network-connection:", e),
-      );
-      co.on("joined-meeting", (e) =>
-        console.log("DEBUG daily joined-meeting:", e),
-      );
-      co.on("joining-meeting", () =>
-        console.log("DEBUG daily joining-meeting"),
-      );
-      co.on("left-meeting", () => console.log("DEBUG daily left-meeting"));
-      co.on("camera-error", (e) =>
-        console.error("DEBUG daily camera-error:", e),
-      );
-      co.on("access-state-updated", (e) =>
-        console.log("DEBUG daily access-state-updated:", e),
-      );
+      co.on("error", (e) => console.error("Daily error:", e));
+      co.on("nonfatal-error", (e) => console.warn("Daily nonfatal-error:", e));
 
       // Fire-and-forget per Daily docs — DailyProvider + useMeetingState tracks progress
       co.join({

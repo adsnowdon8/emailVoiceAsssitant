@@ -9,18 +9,10 @@ Pipeline:
     → OpenAI TTS
     → Daily WebRTC output
     → OpenAI LLM context aggregator (assistant turn)
-
-Long-running tasks:
-  When an email function may take time (e.g. reading large attachments), the
-  LLM is prompted to say "let me look that up, it may take a moment" before
-  calling the tool.  For truly background tasks (triggered by the user but
-  not blocking the conversation), the function queues an asyncio task and
-  injects the result back into the pipeline when ready.
 """
 
 from __future__ import annotations
 
-import asyncio
 import json
 import os
 from datetime import datetime
@@ -28,7 +20,6 @@ from datetime import datetime
 from loguru import logger
 
 from pipecat.audio.vad.silero import SileroVADAnalyzer
-from pipecat.frames.frames import LLMMessagesFrame
 from pipecat.pipeline.pipeline import Pipeline
 from pipecat.pipeline.runner import PipelineRunner
 from pipecat.pipeline.task import PipelineParams, PipelineTask
@@ -38,8 +29,6 @@ from pipecat.services.openai.llm import OpenAILLMService
 from pipecat.services.openai.tts import OpenAITTSService
 from pipecat.transports.services.daily import DailyParams, DailyTransport
 from pipecat.services.llm_service import FunctionCallParams
-
-
 
 from email_tools import extract_attachment_content
 from nylas_service import NylasService
@@ -297,17 +286,13 @@ async def run_bot(room_url: str, token: str) -> None:
 
     @transport.event_handler("on_first_participant_joined")
     async def on_first_participant_joined(transport_obj, participant):
-        print(f"DEBUG [bot] first participant joined: id={participant['id']}")
         logger.info(f"First participant joined: {participant['id']}")
 
     @transport.event_handler("on_participant_left")
     async def on_participant_left(transport_obj, participant, reason):
-        print(f"DEBUG [bot] participant left: id={participant['id']} reason={reason}")
         logger.info(f"Participant left: {participant['id']} ({reason})")
         await task.cancel()
 
     # ── Run ──────────────────────────────────────────────────────────────────
-    print("DEBUG [bot] all handlers registered — starting pipeline runner")
     runner = PipelineRunner()
     await runner.run(task)
-    print("DEBUG [bot] pipeline runner finished")
